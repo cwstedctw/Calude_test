@@ -1,0 +1,63 @@
+# YOLO物體檢測與追蹤系統配置文件
+
+# 偵測器配置
+detector:
+  model_name: "yolov8n.pt"  # 可選: yolov8n, yolov8s, yolov8m, yolov8l, yolov8x
+  conf_threshold: 0.25  # 信心度閾值
+  iou_threshold: 0.45   # IoU閾值
+  max_det: 300          # 最大檢測數量
+  device: "cuda"        # 設備: cuda 或 cpu
+  classes: [0]          # 檢測類別 (0=人)
+
+# 追蹤器配置
+tracker:
+  type: "bytetrack"  # 追蹤器類型: bytetrack, deepsort, sort
+  max_age: 30        # 追蹤最大消失幀數
+  min_hits: 3        # 開始追蹤的最小命中數
+  iou_threshold: 0.3 # IoU匹配閾值
+
+  # ByteTrack 特定參數
+  bytetrack:
+    track_thresh: 0.5
+    track_buffer: 30
+    match_thresh: 0.8
+
+  # DeepSORT 特定參數
+  deepsort:
+    max_cosine_distance: 0.2
+    nn_budget: 100
+    nms_max_overlap: 1.0
+
+# MOT17 評估配置
+evaluation:
+  data_root: "data/mot17"
+  sequences: ["MOT17-02", "MOT17-04", "MOT17-05", "MOT17-09", "MOT17-10", "MOT17-11", "MOT17-13"]
+  output_dir: "data/output"
+  save_videos: true
+  save_txt: true
+
+  # 評估指標
+  metrics:
+    - MOTA  # Multiple Object Tracking Accuracy
+    - MOTP  # Multiple Object Tracking Precision
+    - IDF1  # ID F1 Score
+    - MT    # Mostly Tracked
+    - ML    # Mostly Lost
+    - FP    # False Positives
+    - FN    # False Negatives
+    - IDS   # ID Switches
+
+# 視覺化配置
+visualization:
+  display: false
+  save_video: true
+  fps: 30
+  line_thickness: 2
+  text_thickness: 1
+  text_scale: 0.5
+
+# 日誌配置
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  file: "logs/tracking.log"
+  console: true

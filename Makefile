@@ -1,0 +1,66 @@
+# YOLO 物體檢測與追蹤系統 Makefile
+
+.PHONY: help install test clean format lint demo
+
+help:  ## 顯示幫助信息
+	@echo "YOLO 物體檢測與追蹤系統"
+	@echo ""
+	@echo "可用命令:"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
+
+install:  ## 安裝依賴
+	pip install -r requirements.txt
+	pip install -e .
+
+install-dev:  ## 安裝開發依賴
+	pip install -r requirements.txt
+	pip install -e .
+	pip install black flake8 mypy pylint pytest-cov
+
+test:  ## 運行測試
+	pytest tests/ -v
+
+test-cov:  ## 運行測試並生成覆蓋率報告
+	pytest tests/ -v --cov=src --cov-report=html --cov-report=term
+
+format:  ## 格式化代碼
+	black src/ tests/ scripts/
+
+lint:  ## 代碼檢查
+	flake8 src/ tests/ scripts/ --max-line-length=100
+	pylint src/ --max-line-length=100
+
+type-check:  ## 類型檢查
+	mypy src/ --ignore-missing-imports
+
+demo:  ## 運行演示
+	python scripts/demo.py
+
+download-mot17:  ## 下載MOT17數據集
+	python scripts/download_mot17.py
+
+clean:  ## 清理臨時文件
+	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+	find . -type f -name "*.pyc" -delete
+	find . -type f -name "*.pyo" -delete
+	find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true
+	rm -rf build/ dist/ .pytest_cache/ .coverage htmlcov/
+
+clean-data:  ## 清理數據文件
+	rm -rf data/output/*
+	rm -rf logs/*
+
+run-video:  ## 運行視頻處理 (需要設置 VIDEO 變量)
+	@if [ -z "$(VIDEO)" ]; then \
+		echo "錯誤: 請設置 VIDEO 變量"; \
+		echo "用法: make run-video VIDEO=path/to/video.mp4"; \
+		exit 1; \
+	fi
+	python -m src.main --mode video --video $(VIDEO) --output output.mp4 --display
+
+run-mot17:  ## 運行MOT17評估
+	python -m src.main --mode mot17
+
+all: clean install test  ## 完整構建流程
+
+.DEFAULT_GOAL := help
