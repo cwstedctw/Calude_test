@@ -45,30 +45,41 @@
 └── README.md            # 說明文檔
 ```
 
-## 安裝
+## 快速開始 ⚡
 
-### 1. 創建虛擬環境（推薦）
+### 方式一：使用 UV（推薦，超快！）
 
 ```bash
+# 1. 安裝 UV（一次性）
+curl -LsSf https://astral.sh/uv/install.sh | sh  # macOS/Linux
+# 或訪問 https://github.com/astral-sh/uv 查看其他安裝方式
+
+# 2. 運行啟動腳本（自動安裝所有依賴）
+./run.sh        # Linux/Mac
+# 或
+run.bat         # Windows
+
+# 3. 開始使用！
+uv run python scripts/demo.py
+```
+
+**為什麼選擇 UV？** ⚡ 比 pip 快 10-100 倍！[了解更多](README_UV.md)
+
+### 方式二：傳統 pip 方式
+
+```bash
+# 1. 創建虛擬環境
 python -m venv venv
 source venv/bin/activate  # Linux/Mac
 # 或
 venv\Scripts\activate     # Windows
-```
 
-### 2. 安裝依賴
-
-```bash
+# 2. 安裝依賴
 pip install -r requirements.txt
-```
-
-### 3. 安裝本專案
-
-```bash
 pip install -e .
 ```
 
-## 快速開始
+## 使用方式
 
 ### 1. 處理視頻
 
